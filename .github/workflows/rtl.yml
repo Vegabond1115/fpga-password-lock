@@ -1,0 +1,15 @@
+name: VHDL checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GHDL
+        run: sudo apt-get update && sudo apt-get install -y ghdl
+      - name: Exercise the six-digit controller
+        run: make test
+      - name: Synthesize with board timing defaults
+        run: make synth

@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPGA Password Lock · Interactive front panel</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5f0;
+      --ink: #1a2223;
+      --muted: #586363;
+      --line: #d4d6cc;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, p { margin: 0 }
+    body { padding: 0 clamp(16px, 5vw, 80px) 32px }
+    main { max-width: 1160px; margin: auto }
+    .eyebrow, .rail, .silk, .reading, footer {
+      font: 600 12px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .rail, header, .row, footer { display: flex; align-items: center; justify-content: space-between; gap: 14px }
+    .rail { padding: 25px 0; border-bottom: 1px solid var(--line) }
+    .rail span { display: inline-flex; align-items: center; gap: 11px }
+    .rail span + span { color: var(--muted); text-align: right }
+    .mark { display: flex; gap: 3px; transform: skew(-17deg); margin-left: 3px }
+    .mark i { width: 7px; height: 21px; background: currentColor }
+    .mark i:last-child { background: #ee561e }
+    header { padding: clamp(24px, 5vw, 50px) 0 32px; flex-wrap: wrap }
+    h1 { font-size: clamp(38px, 5.4vw, 68px); letter-spacing: -.065em; line-height: 1.05 }
+    header p, .guide, .message { font-size: 16px; line-height: 1.5; color: var(--muted) }
+    header p { margin-top: 12px }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible { outline: 3px solid #3187ff; outline-offset: 4px }
+    button:disabled { cursor: default }
+    #replay {
+      background: var(--ink);
+      color: white;
+      font-size: 15px;
+      padding: 16px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #replay::before {
+      content: "";
+      border: 7px solid transparent;
+      border-left: 11px solid #ff8858;
+      border-right: none;
+    }
+    #replay:hover:enabled { background: #354446 }
+    #replay:disabled { opacity: .63 }
+    .bench { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(260px, 1fr); gap: clamp(24px, 4vw, 56px) }
+    .panel {
+      position: relative;
+      align-self: center;
+      color: #f3f1e6;
+      border: 1px solid #12191a;
+      background: linear-gradient(125deg, #364043, #252d30 58%, #283033);
+      border-radius: 18px;
+      box-shadow: 0 5px 0 #131a1c, 0 12px 22px -10px #10171866, inset 0 1px 1px #ffffff5c;
+      padding: clamp(28px, 4vw, 48px);
+    }
+    .screw {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(40deg, #8d9390 40%, #262e30 43% 56%, #b2b8b1 60%);
+      box-shadow: 0 0 0 2px #1118, 0 2px 1px #fff4;
+    }
+    .tl { top: 15px; left: 15px }
+    .tr { top: 15px; right: 15px; transform: rotate(48deg) }
+    .bl { bottom: 15px; left: 15px; transform: rotate(-24deg) }
+    .br { bottom: 15px; right: 15px; transform: rotate(84deg) }
+    .silk { color: #c4cecb; font-size: clamp(10px, 1.1vw, 12px) }
+    .panel .row { flex-wrap: wrap; gap: 8px }
+    .lamp { display: inline-flex; gap: 9px; align-items: center }
+    #led {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(at 32% 30%, #97504c, #521517 63%);
+      box-shadow: 0 0 0 2px #151919, 0 2px 3px #ffffff45;
+    }
+    #led.on { background: #ff5642; box-shadow: 0 0 5px #ff5434, 0 0 15px #ff452c }
+    #display, #bank { display: grid; align-items: center }
+    #display {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4%;
+      background: linear-gradient(170deg, #261b1c, #120f10 55%);
+      border: 5px solid #111619;
+      border-radius: 10px;
+      box-shadow: 0 2px 1px #ffffff36, inset 0 3px 10px #0009;
+      padding: 4% 6%;
+      margin: 13px 0 30px;
+    }
+    .digit {
+      position: relative;
+      aspect-ratio: .61;
+      transform: skewX(-4deg);
+      width: 100%;
+      max-height: 103px;
+    }
+    .digit i {
+      position: absolute;
+      background: #422428;
+      clip-path: polygon(0 50%, 10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%);
+      width: 84%; height: 8%; left: 8%;
+    }
+    .digit i.on { background: #ff4c3c }
+    .digit:has(i.on) { filter: drop-shadow(0 0 5px #f32b2277) }
+    .digit .b, .digit .c, .digit .e, .digit .f {
+      clip-path: polygon(50% 0, 100% 10%, 100% 90%, 50% 100%, 0 90%, 0 10%);
+      width: 13%; height: 43%; left: 0;
+    }
+    .digit .a { top: 0 }
+    .digit .b, .digit .f { top: 5% }
+    .digit .c, .digit .e { bottom: 5% }
+    .digit .b, .digit .c { left: 87% }
+    .digit .d { bottom: 0 }
+    .digit .g { top: 46% }
+    #bank { grid-template-columns: repeat(10, 1fr); margin: 12px 0 22px }
+    .toggle {
+      display: grid;
+      justify-items: center;
+      gap: 9px;
+      padding: 4px 0;
+      font: 600 18px var(--mono);
+    }
+    .toggle small { font: 11px var(--mono); color: #bdc9c6 }
+    .track {
+      display: flex;
+      width: min(65%, 30px);
+      height: clamp(38px, 5.2vw, 54px);
+      padding: 3px;
+      border-radius: 5px;
+      background: #101618;
+      box-shadow: inset 0 3px 4px #000, 0 1px 0 #ffffff60, 0 0 0 2px #0f1616;
+    }
+    .track::after {
+      content: "";
+      width: 100%;
+      height: 51%;
+      align-self: flex-end;
+      background: linear-gradient(#f9f5e9, #d8d5c8 70%, #939185 76%, #aeaea5);
+      box-shadow: inset 0 1px 1px white, 0 2px 3px #0009;
+      border-radius: 2px;
+    }
+    .toggle:hover:enabled .track { outline: 2px solid #f6f0de }
+    .toggle[aria-pressed=true] { color: #ff925f }
+    .toggle[aria-pressed=true] .track::after {
+      align-self: flex-start;
+      background: linear-gradient(#ffb386, #ff7234 70%, #ac3f15 76%, #cb4b18);
+    }
+    .keys { display: grid; grid-template-columns: 1fr 1fr 1.45fr; gap: 5%; border-top: 1px solid #ffffff30; padding-top: 20px }
+    .key { display: grid; gap: 7px }
+    .key b {
+      color: #182024;
+      font-size: 16px;
+      border-radius: 6px;
+      background: linear-gradient(#f9f7ee, #d9d9d0);
+      padding: 13px 0;
+      box-shadow: 0 4px 0 #9a9e96, 0 6px 0 2px #14191b, inset 0 1px 1px #fff9;
+    }
+    .key:last-child b { background: linear-gradient(#ff9864, #fa6d32); box-shadow: 0 4px 0 #c44d22, 0 6px 0 2px #14191b }
+    .key:hover:enabled b { filter: brightness(1.08) }
+    .key:active:enabled b, .key.pressed b { transform: translateY(3px); box-shadow: 0 2px 0 2px #14191b }
+    aside { align-self: center }
+    aside .eyebrow { color: var(--muted) }
+    h2 { margin-top: 10px; font-size: 34px; letter-spacing: -.045em }
+    #status[data-state=PASS] { color: #05734b }
+    #status[data-state=FAIL], #status[data-state=LOC], .message.warn { color: #ae3616 }
+    .message { margin: 6px 0 20px; min-height: 3em }
+    .reading { border-top: 1px solid var(--line); padding: 13px 0; color: var(--muted) }
+    .reading output { color: var(--ink); font-size: 15px; letter-spacing: .015em }
+    .guide { border-top: 1px solid var(--line); padding-top: 20px; font-size: 15px }
+    .guide p + p { margin-top: 13px }
+    .guide strong { color: var(--ink) }
+    footer { margin-top: 38px; border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); letter-spacing: .035em; flex-wrap: wrap }
+    footer a { color: var(--ink); text-underline-offset: 3px }
+    @media (max-width: 860px) {
+      .bench { grid-template-columns: 1fr }
+      .panel { padding: clamp(24px, 5vw, 44px) }
+      .rail, footer { font-size: 11px }
+      .message { min-height: auto }
+    }
+    @media (max-width: 520px) {
+      .rail { padding: 18px 0; font-size: 10px; letter-spacing: .02em }
+      .panel { padding: 30px 14px 35px }
+      .panel .row { margin: 0 5px }
+      .screw { width: 8px; height: 8px }
+      #display { padding: 6% 5%; margin-bottom: 20px; border-width: 3px }
+      .toggle { font-size: 15px }
+      .toggle small { font-size: 10px }
+      .key b { font-size: 14px }
+      .track { padding: 2px }
+      .keys { padding-top: 15px; margin: 0 5px }
+      #replay { width: 100%; justify-content: center }
+      header { padding-bottom: 22px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="rail">
+    <span><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>FPGA front panel</span>
+    <span>Behavioral model</span>
+  </div>
+  <header>
+    <div>
+      <h1>Password lock</h1>
+      <p>Type the default code <strong>123456</strong> or try the switches below.</p>
+    </div>
+    <button id="replay" title="Resets the lock and enters the default code">Run unlock demo</button>
+  </header>
+  <div class="bench">
+    <section class="panel" aria-label="Board controls">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="row silk">
+        <span>HEX5 – HEX0</span>
+        <span class="lamp"><i id="led"></i>LEDR0 · Unlock</span>
+      </div>
+      <div id="display" role="img" aria-label="Blank display"></div>
+      <div class="row silk">
+        <span>Digit selector</span>
+        <span id="selector">All off</span>
+      </div>
+      <div id="bank" role="group" aria-label="One-hot switches"></div>
+      <div class="keys">
+        <button id="reset" class="key"><span class="silk">KEY0</span><b>Reset</b></button>
+        <button id="mode" class="key"><span class="silk">KEY2</span><b>Mode</b></button>
+        <button id="enter" class="key"><span class="silk">KEY1</span><b>Enter</b></button>
+      </div>
+    </section>
+    <aside>
+      <div class="eyebrow">Controller state</div>
+      <div role="status" aria-atomic="true">
+        <h2 id="status"></h2>
+        <p class="message" id="message"></p>
+      </div>
+      <div class="row reading"><span>Digits entered</span><output id="count"></output></div>
+      <div class="row reading"><span>Failed attempts</span><output id="errors"></output></div>
+      <div class="guide">
+        <p><strong>Manual entry</strong> · Raise one switch, press Enter, then lower it before choosing another digit. Keyboard digits select and submit in one step.</p>
+        <p><strong>Change code</strong> · Press Mode before entering any digits. Enter the current code, then six new digits.</p>
+        <p><strong>Reset or run demo</strong> · Both restore the default code and clear attempts.</p>
+      </div>
+    </aside>
+  </div>
+  <footer>
+    <span>DE10-Standard · Cyclone V</span>
+    <span>JavaScript simulation · No board required</span>
+    <a href="https://github.com/Vegabond1115/fpga-password-lock">View VHDL on GitHub ↗</a>
+  </footer>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const defaultCode = '123456';
+  const segments = {
+    ' ': '', '-': 'g', o: 'cdeg', n: 'ceg',
+    P: 'abefg', A: 'abcefg', S: 'acdfg', F: 'aefg', I: 'bc',
+    L: 'def', U: 'bcdef', O: 'abcdef', C: 'adef'
+  };
+  const headings = {
+    idle: 'Locked', verify: 'Verify current code', change: 'Set new code',
+    PASS: 'Unlocked', FAIL: 'Incorrect code', UP: 'Code saved', LOC: 'Locked out'
+  };
+  const displays = Array.from({length: 6}, () => {
+    const digit = document.createElement('div');
+    digit.className = 'digit';
+    for (const name of 'abcdefg') {
+      const segment = document.createElement('i');
+      segment.className = name;
+      digit.append(segment);
+    }
+    byId('display').append(digit);
+    return digit;
+  });
+  const switches = Array.from({length: 10}, (_, digit) => {
+    const toggle = document.createElement('button');
+    toggle.className = 'toggle';
+    toggle.setAttribute('aria-label', 'Switch ' + (9 - digit) + ', digit ' + digit);
+    toggle.innerHTML = digit + '<span class="track"></span><small>SW' + (9 - digit) + '</small>';
+    toggle.onclick = () => {
+      if (selection.has(digit)) selection.delete(digit);
+      else selection.add(digit);
+      render();
+    };
+    byId('bank').append(toggle);
+    return toggle;
+  });
+
+  let stored, state, entry, failures, selection;
+  let playing = false;
+  let timer, replayTimer, pressTimer, deadline;
+
+  function accepting() {
+    return state === 'idle' || state === 'verify' || state === 'change';
+  }
+
+  function render(feedback = '') {
+    const selected = selection.size;
+    const idle = accepting();
+    const mask = '-'.repeat(entry.length).padStart(5);
+    const prefix = state === 'verify' ? 'o' : state === 'change' ? 'n' : ' ';
+    const text = idle ? prefix + mask : state.padStart(6);
+    displays.forEach((digit, index) => {
+      for (const segment of digit.children) {
+        segment.classList.toggle('on', segments[text[index]].includes(segment.classList[0]));
+      }
+    });
+    byId('display').setAttribute('aria-label', idle ? entry.length + ' masked digits' : state);
+    byId('led').classList.toggle('on', state === 'PASS');
+    byId('status').dataset.state = state;
+    byId('status').textContent = headings[state];
+    byId('count').textContent = entry.length + ' / 6';
+    byId('errors').textContent = failures + ' / 3';
+    byId('selector').textContent = selected === 0 ? 'All off' :
+      selected === 1 ? 'Digit ' + [...selection][0] : selected + ' switches on';
+    switches.forEach((toggle, digit) => {
+      toggle.setAttribute('aria-pressed', String(selection.has(digit)));
+      toggle.disabled = playing || !idle;
+    });
+    byId('mode').disabled = playing || state !== 'idle' || entry.length > 0;
+    byId('enter').disabled = playing || !idle;
+    byId('replay').disabled = playing || !idle;
+    const invalid = selected > 1 && idle;
+    const messages = {
+      idle: 'Waiting for the six-digit code.',
+      verify: 'Enter the current code to authorize a change.',
+      change: 'Enter six new digits to save the code.',
+      PASS: 'LEDR0 is on for one second.',
+      FAIL: 'Three failed attempts trigger a 10-second lockout.',
+      UP: 'The new code is active. The lock stays closed.',
+      LOC: 'Input resumes in ' + Math.ceil((deadline - Date.now()) / 1000) + ' s.'
+    };
+    byId('message').classList.toggle('warn', invalid || Boolean(feedback));
+    if (invalid) feedback = 'Lower all but one switch. Multiple selections are ignored.';
+    byId('message').textContent = feedback || (playing ? 'Running the default unlock sequence…' : messages[state]);
+  }
+
+  function reset() {
+    clearTimeout(timer);
+    clearTimeout(replayTimer);
+    clearTimeout(pressTimer);
+    byId('enter').classList.remove('pressed');
+    playing = false;
+    stored = defaultCode;
+    state = 'idle';
+    entry = '';
+    failures = 0;
+    selection = new Set();
+    render();
+  }
+
+  function finish(result) {
+    state = result;
+    playing = false;
+    deadline = Date.now() + (state === 'LOC' ? 10000 : 1000);
+    function update() {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        if (state === 'LOC') failures = 0;
+        state = 'idle';
+      } else {
+        timer = setTimeout(update, Math.min(1000, remaining));
+      }
+      render();
+    }
+    update();
+  }
+
+  function submit() {
+    if (!accepting()) return;
+    if (selection.size !== 1) {
+      render('Raise exactly one switch before pressing Enter.');
+      return;
+    }
+    entry += [...selection][0];
+    if (entry.length < 6) {
+      render();
+      return;
+    }
+    const code = entry;
+    entry = '';
+    if (state === 'change') {
+      stored = code;
+      finish('UP');
+    } else if (code !== stored) {
+      failures++;
+      finish(failures === 3 ? 'LOC' : 'FAIL');
+    } else {
+      failures = 0;
+      if (state === 'verify') {
+        state = 'change';
+        render();
+      } else {
+        finish('PASS');
+      }
+    }
+  }
+
+  function typeDigit(digit) {
+    selection = new Set([Number(digit)]);
+    byId('enter').classList.add('pressed');
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => byId('enter').classList.remove('pressed'), 140);
+    submit();
+  }
+
+  byId('reset').onclick = reset;
+  byId('enter').onclick = submit;
+  byId('mode').onclick = () => {
+    state = 'verify';
+    render();
+  };
+  byId('replay').onclick = () => {
+    reset();
+    playing = true;
+    render();
+    let position = 0;
+    function advance() {
+      typeDigit(defaultCode[position++]);
+      if (position < defaultCode.length) replayTimer = setTimeout(advance, 470);
+    }
+    replayTimer = setTimeout(advance, 320);
+  };
+  document.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (accepting() && !playing && /^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+      typeDigit(event.key);
+    }
+  });
+  reset();
+</script>
+</body>
+</html>

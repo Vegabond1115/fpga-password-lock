@@ -1,0 +1,12 @@
+/build/
+*.cf
+*.vcd
+*.ghw
+*.wlf
+*.bak
+*.qws
+.DS_Store
+quartus/db/
+quartus/incremental_db/
+quartus/output_files/
+quartus/simulation/

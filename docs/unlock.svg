@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 408" role="img" aria-labelledby="title desc">
+<title id="title">FPGA password lock — GHDL timing capture</title>
+<desc id="desc">Six active-low Enter presses produce six single-cycle events. Unlock is high from 2230 to 2870 nanoseconds with the accelerated testbench timer.</desc>
+<rect width="1200" height="408" rx="18" fill="#12282d"/>
+<g font-family="Arial, sans-serif" fill="#f2f5ef">
+<text x="36" y="51" font-size="29" font-weight="bold">Six presses, one unlock pulse</text>
+<text x="1150" y="50" text-anchor="end" fill="#a6c3c6" font-size="19">GHDL  /  50 MHz  /  Accelerated timers</text>
+<path d="M36 78 H1150" stroke="#406064"/>
+<g font-family="monospace" font-size="18">
+<path d="M190.0 98 V349" stroke="#385258" stroke-dasharray="3 5"/><text x="190.0" y="378" text-anchor="middle" fill="#a7c3c8">0</text>
+<path d="M350.0 98 V349" stroke="#385258" stroke-dasharray="3 5"/><text x="350.0" y="378" text-anchor="middle" fill="#a7c3c8">500</text>
+<path d="M510.0 98 V349" stroke="#385258" stroke-dasharray="3 5"/><text x="510.0" y="378" text-anchor="middle" fill="#a7c3c8">1000</text>
+<path d="M670.0 98 V349" stroke="#385258" stroke-dasharray="3 5"/><text x="670.0" y="378" text-anchor="middle" fill="#a7c3c8">1500</text>
+<path d="M830.0 98 V349" stroke="#385258" stroke-dasharray="3 5"/><text x="830.0" y="378" text-anchor="middle" fill="#a7c3c8">2000</text>
+<path d="M990.0 98 V349" stroke="#385258" stroke-dasharray="3 5"/><text x="990.0" y="378" text-anchor="middle" fill="#a7c3c8">2500</text>
+<path d="M1150.0 98 V349" stroke="#385258" stroke-dasharray="3 5"/><text x="1150.0" y="378" text-anchor="middle" fill="#a7c3c8">3000</text>
+<text x="36" y="378" fill="#a7c3c8">Time (ns)</text>
+<text x="36" y="133" fill="#d3e3e8">enter_n</text>
+<path d="M190 111 H292.4 V141 H330.8 V111 H407.6 V141 H446.0 V111 H522.8 V141 H561.2 V111 H638.0 V141 H676.4 V111 H753.2 V141 H791.6 V111 H868.4 V141 H906.8 V111 H1150.0 V141 H1150" fill="none" stroke="#d3e3e8" stroke-width="3" stroke-linejoin="round"/>
+<text x="36" y="197" fill="#78dec0">enter_event</text>
+<path d="M190 205 H321.2 V175 H327.6 V205 H436.4 V175 H442.8 V205 H551.6 V175 H558.0 V205 H666.8 V175 H673.2 V205 H782.0 V175 H788.4 V205 H897.2 V175 H903.6 V205 H1150" fill="none" stroke="#78dec0" stroke-width="3" stroke-linejoin="round"/>
+<text x="36" y="261" fill="#a9c3ed">digits</text>
+<rect x="192.0" y="236" width="133.6" height="37" rx="5" fill="#234455"/><text x="258.8" y="261" text-anchor="middle">0</text>
+<rect x="329.6" y="236" width="111.2" height="37" rx="5" fill="#234455"/><text x="385.2" y="261" text-anchor="middle">1</text>
+<rect x="444.8" y="236" width="111.2" height="37" rx="5" fill="#234455"/><text x="500.4" y="261" text-anchor="middle">2</text>
+<rect x="560.0" y="236" width="111.2" height="37" rx="5" fill="#234455"/><text x="615.6" y="261" text-anchor="middle">3</text>
+<rect x="675.2" y="236" width="111.2" height="37" rx="5" fill="#234455"/><text x="730.8" y="261" text-anchor="middle">4</text>
+<rect x="790.4" y="236" width="111.2" height="37" rx="5" fill="#234455"/><text x="846.0" y="261" text-anchor="middle">5</text>
+<rect x="905.6" y="236" width="242.4" height="37" rx="5" fill="#234455"/><text x="1026.8" y="261" text-anchor="middle">0</text>
+<text x="36" y="325" fill="#ffa667">unlock</text>
+<path d="M190 333 H903.6 V303 H1108.4 V333 H1150" fill="none" stroke="#ffa667" stroke-width="3" stroke-linejoin="round"/>
+<text x="1006" y="330" text-anchor="middle" fill="#ffa667" font-size="17">32 cycles</text></g></g></svg>
